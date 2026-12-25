@@ -99,7 +99,14 @@ actor SystemUsage: UsageSampling {
         let usedPages = UInt64(info.active_count) + UInt64(info.wire_count) + UInt64(info.compressor_page_count)
         let total = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
         return .available(MemoryUsage(usedGB: min(Double(usedPages) * Double(pageSize) / 1_073_741_824, total),
-                                      totalGB: total))
+                                      totalGB: total, pressure: getMemoryPressure()))
+    }
+
+    private func getMemoryPressure() -> WarningLevel? {
+        var level: Int32 = 0
+        var size = MemoryLayout<Int32>.size
+        guard sysctlbyname("kern.memorystatus_vm_pressure_level", &level, &size, nil, 0) == 0 else { return nil }
+        return WarningLevel(memoryPressure: level)
     }
 
     private func getSwap() -> Reading<SwapUsage> {

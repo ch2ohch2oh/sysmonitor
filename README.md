@@ -41,9 +41,9 @@ Unsigned builds may be blocked by macOS. After attempting to launch a build you 
 - Select **Activity Monitor** to investigate resource use.
 - Charts show the **last 60 seconds**; gaps represent missing samples. Swap and network charts display their current scale.
 - Readings distinguish sampling, unavailable counters, and read failures. If updates stop for more than five seconds, the popup marks its readings as stale.
-- CPU is averaged across all cores. RAM is an estimate of active, wired, and compressed memory, in GiB; high usage alone does not imply high memory pressure.
+- CPU is averaged across all cores. RAM is an estimate of active, wired, and compressed memory, in GiB; high usage alone does not imply high memory pressure. When macOS reports elevated pressure, **High** or **Critical** appears under the memory chart.
 - Network counts physical Wi-Fi/Ethernet interfaces, excluding VPN and bridge counters to avoid double counting. Rates use binary units (KiB/s, MiB/s).
-- Disk readings include writable local volumes and refresh every 15 seconds.
+- Disk readings include writable local volumes and refresh every 15 seconds. A disk turns orange at 90% full and red at 95%.
 
 ## Development
 
@@ -52,7 +52,7 @@ swift build
 swift test
 ```
 
-The tests cover counter rollover, interface changes, swap units and read failures, history gaps, stale readings, uptime, unreadable disks, overlapping fetches, and popup placement. CI runs them on pull requests and before release packaging.
+The tests cover counter rollover, interface changes, swap units and read failures, history gaps, stale readings, uptime, unreadable disks, warning levels, overlapping fetches, and popup placement. CI runs them on pull requests and before release packaging.
 
 For a local native debug bundle:
 

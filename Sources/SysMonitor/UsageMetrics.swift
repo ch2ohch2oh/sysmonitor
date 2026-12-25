@@ -32,6 +32,7 @@ enum Reading<Value: Sendable>: Sendable {
 struct MemoryUsage: Sendable {
     let usedGB: Double
     let totalGB: Double
+    var pressure: WarningLevel?
     var percentUsed: Double { totalGB > 0 ? usedGB / totalGB * 100 : 0 }
 }
 
@@ -60,6 +61,7 @@ struct DiskUsage: Identifiable, Hashable, Sendable {
     let totalGB: Double
     var readFailed = false
     var percentUsed: Double { totalGB > 0 ? usedGB / totalGB * 100 : 0 }
+    var warning: WarningLevel { readFailed ? .normal : WarningLevel(diskPercentUsed: percentUsed) }
 }
 
 struct UsageMetrics: Sendable {
