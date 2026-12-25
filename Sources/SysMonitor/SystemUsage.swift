@@ -127,7 +127,7 @@ actor SystemUsage: UsageSampling {
                                                                options: [.skipHiddenVolumes]) else {
             return .failed("Mounted disks could not be enumerated.")
         }
-        let disks = urls.compactMap { url in
+        let disks = urls.compactMap { (url: URL) -> DiskUsage? in
             let values = try? url.resourceValues(forKeys: keys)
             return Self.diskUsage(at: url, volume: values.map {
                 VolumeInfo(name: $0.volumeName, isLocal: $0.volumeIsLocal, isReadOnly: $0.volumeIsReadOnly,
