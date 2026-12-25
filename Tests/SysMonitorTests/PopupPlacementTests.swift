@@ -19,3 +19,16 @@ import Testing
     #expect(frame.height == 500)
     #expect(frame.maxX == 0)
 }
+
+@Test func pressesOnTheStatusItemAreNotOutsideClicks() {
+    let screen = CGRect(x: 0, y: 0, width: 2_560, height: 1_440)
+    let item = CGRect(x: 1_790, y: 1_413, width: 164, height: 24)
+    func contains(_ x: CGFloat, _ y: CGFloat) -> Bool {
+        PopupPlacement.statusItemContains(CGPoint(x: x, y: y), item: item, screen: screen)
+    }
+    #expect(contains(1_872, 1_425))
+    #expect(contains(1_872, 1_440))
+    #expect(!contains(1_789, 1_425))
+    #expect(!contains(1_954, 1_425))
+    #expect(!contains(1_872, 1_300))
+}

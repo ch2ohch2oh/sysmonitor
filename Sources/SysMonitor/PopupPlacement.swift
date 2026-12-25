@@ -8,4 +8,9 @@ enum PopupPlacement {
         let y = min(max(button.minY - height - 5, visibleFrame.minY), visibleFrame.maxY - height)
         return CGRect(x: x, y: y, width: width, height: height)
     }
+
+    /// Covers the item's full menu bar height; the pointer at the screen's top edge reports `maxY`.
+    static func statusItemContains(_ point: CGPoint, item: CGRect, screen: CGRect) -> Bool {
+        point.x >= item.minX && point.x < item.maxX && point.y >= item.minY && point.y <= screen.maxY
+    }
 }

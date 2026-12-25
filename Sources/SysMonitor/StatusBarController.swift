@@ -53,7 +53,8 @@ class StatusBarController {
             } else if RunLoop.current.currentMode == .eventTracking {
                 // Keep the popup open while its gear menu is tracking a selection.
                 return
-            } else if event?.window !== self.window && event?.window !== self.statusItem.button?.window {
+            } else if event?.window !== self.window && !self.isOverStatusItem(NSEvent.mouseLocation) {
+                // A press on the status item is left to toggleWindow, which closes the popup on release.
                 self.hideWindow()
             }
         }
@@ -287,6 +288,12 @@ class StatusBarController {
         viewModel.stopTimer()
     }
     
+    /// macOS can host the status item in another process, so its clicks arrive without our window.
+    private func isOverStatusItem(_ point: NSPoint) -> Bool {
+        guard let itemWindow = statusItem.button?.window, let screen = itemWindow.screen else { return false }
+        return PopupPlacement.statusItemContains(point, item: itemWindow.frame, screen: screen.frame)
+    }
+
     private func positionWindow() -> Bool {
         guard let button = statusItem.button, let screen = button.window?.screen ?? NSScreen.main else { return false }
         
