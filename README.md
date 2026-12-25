@@ -38,6 +38,7 @@ Unsigned builds may be blocked by macOS. After attempting to launch a build you 
 - **Right-click** the menu bar item to access the **About** and **Quit** options.
 - The popup's **… menu** also exposes Settings, About, and Quit. Press **Escape** or click outside to dismiss it.
 - The popup fits its contents and scrolls for longer disk lists.
+- **Settings** chooses which of CPU, Memory, and GPU appear in the menu bar, as text or mini charts. Drag the handles to reorder them.
 - Select **Activity Monitor** to investigate resource use.
 - Charts show the **last 60 seconds**; gaps represent missing samples. Swap and network charts display their current scale.
 - Readings distinguish sampling, unavailable counters, and read failures. If updates stop for more than five seconds, the popup marks its readings as stale.
@@ -52,7 +53,7 @@ swift build
 swift test
 ```
 
-The tests cover counter rollover, interface changes, swap units and read failures, history gaps, stale readings, uptime, unreadable disks, reclaimable space, warning levels, overlapping fetches, and popup placement. CI runs them on pull requests and before release packaging.
+The tests cover counter rollover, interface changes, swap units and read failures, history gaps, stale readings, uptime, unreadable disks, reclaimable space, warning levels, menu bar layout, overlapping fetches, and popup placement. CI runs them on pull requests and before release packaging.
 
 For a local native debug bundle:
 

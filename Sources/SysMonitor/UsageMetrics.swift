@@ -92,6 +92,22 @@ struct UsageSnapshot: Sendable {
     var uploadHistory: [HistoryPoint] = []
     var isStale = false
 
+    func percent(for metric: MenuBarMetric) -> Double? {
+        switch metric {
+        case .cpu: return metrics.cpu.value
+        case .memory: return metrics.memory.value?.percentUsed
+        case .gpu: return metrics.gpu.value
+        }
+    }
+
+    func history(for metric: MenuBarMetric) -> [HistoryPoint] {
+        switch metric {
+        case .cpu: return cpuHistory
+        case .memory: return memoryHistory
+        case .gpu: return gpuHistory
+        }
+    }
+
     mutating func append(_ metrics: UsageMetrics) {
         guard let date = metrics.sampledAt else { return }
         self.metrics = metrics

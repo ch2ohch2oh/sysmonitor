@@ -26,12 +26,10 @@ class SettingsWindowController: NSWindowController {
         window.title = "Settings"
         window.titleVisibility = .visible
         window.titlebarAppearsTransparent = false
-        window.isMovableByWindowBackground = true
         window.backgroundColor = .windowBackgroundColor
         window.isOpaque = true
         window.contentViewController = hostingController
         window.center()
-        window.level = .mainMenu
         
         self.init(window: window)
     }

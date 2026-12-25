@@ -74,6 +74,15 @@ class StatusBarController {
                 }
             }
             .store(in: &cancellables)
+
+        // Apply Settings changes immediately instead of at the next sample.
+        NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.updateStatusBar(with: self.viewModel.snapshot)
+            }
+            .store(in: &cancellables)
     }
     
     private func updateStatusBar(with snapshot: UsageSnapshot) {
@@ -84,9 +93,10 @@ class StatusBarController {
         } else {
             updateStatusBarAsText(snapshot)
         }
-        let cpu = snapshot.isStale ? "Stale" : MetricFormatting.percent(snapshot.metrics.cpu.value)
-        let memory = snapshot.isStale ? "Stale" : MetricFormatting.percent(snapshot.metrics.memory.value?.percentUsed)
-        let summary = "SysMonitor. CPU \(cpu), RAM \(memory). Click for details, Settings, and Quit."
+        let readings = MenuBarPreferences.shared.layout.visible.map { metric in
+            "\(metric.menuBarTitle) \(snapshot.isStale ? "Stale" : MetricFormatting.percent(snapshot.percent(for: metric)))"
+        }.joined(separator: ", ")
+        let summary = "SysMonitor. \(readings). Click for details, Settings, and Quit."
         statusItem.button?.toolTip = summary
         statusItem.button?.setAccessibilityLabel(summary)
     }
@@ -98,11 +108,9 @@ class StatusBarController {
         }
         statusItem.button?.imagePosition = .noImage
         
-        let cpuText = alignedPercent(snapshot.isStale ? nil : snapshot.metrics.cpu.value)
-        let memText = alignedPercent(snapshot.isStale ? nil : snapshot.metrics.memory.value?.percentUsed)
-        
-        // Only CPU and Memory
-        let text = "CPU: \(cpuText) RAM: \(memText)"
+        let text = MenuBarPreferences.shared.layout.visible.map { metric in
+            "\(metric.menuBarTitle): \(alignedPercent(snapshot.isStale ? nil : snapshot.percent(for: metric)))"
+        }.joined(separator: " ")
         
         if let button = self.statusItem.button {
             button.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
@@ -116,26 +124,7 @@ class StatusBarController {
     }
     
     private func updateStatusBarAsChart(_ snapshot: UsageSnapshot) {
-        let width: CGFloat = 164
-        let height: CGFloat = 22 // Standard status bar height
-        let size = NSSize(width: width, height: height)
-        let img = NSImage(size: size)
-        
-        img.lockFocus()
-        
-        // Draw CPU Chart (Left half)
-        let cpuRect = NSRect(x: 0, y: 0, width: width / 2 - 3, height: height)
-        let cpuValue = snapshot.isStale ? "—" : MetricFormatting.percent(snapshot.metrics.cpu.value)
-        drawChart(in: cpuRect, history: snapshot.cpuHistory, date: snapshot.metrics.sampledAt ?? Date(), color: .white, title: "CPU", value: cpuValue)
-        
-        // Draw RAM Chart (Right half)
-        let ramRect = NSRect(x: width / 2 + 3, y: 0, width: width / 2 - 3, height: height)
-        let memoryValue = snapshot.isStale ? "—" : MetricFormatting.percent(snapshot.metrics.memory.value?.percentUsed)
-        drawChart(in: ramRect, history: snapshot.memoryHistory, date: snapshot.metrics.sampledAt ?? Date(), color: .white, title: "RAM", value: memoryValue)
-        
-        img.unlockFocus()
-        // Let macOS tint the complete image for the active menu-bar appearance.
-        img.isTemplate = true
+        let img = Self.chartImage(for: MenuBarPreferences.shared.layout.visible, snapshot: snapshot)
         
         if let button = statusItem.button {
             button.title = "" // Clear text
@@ -144,7 +133,27 @@ class StatusBarController {
         }
     }
     
-    private func drawChart(in rect: NSRect, history: [HistoryPoint], date: Date, color: NSColor, title: String, value: String) {
+    static func chartImage(for metrics: [MenuBarMetric], snapshot: UsageSnapshot) -> NSImage {
+        let chartWidth: CGFloat = 79
+        let spacing: CGFloat = 6
+        let height: CGFloat = 22 // Standard status bar height
+        let count = CGFloat(metrics.count)
+        let img = NSImage(size: NSSize(width: count * chartWidth + max(count - 1, 0) * spacing, height: height))
+
+        img.lockFocus()
+        for (index, metric) in metrics.enumerated() {
+            let rect = NSRect(x: CGFloat(index) * (chartWidth + spacing), y: 0, width: chartWidth, height: height)
+            let value = snapshot.isStale ? "—" : MetricFormatting.percent(snapshot.percent(for: metric))
+            drawChart(in: rect, history: snapshot.history(for: metric), date: snapshot.metrics.sampledAt ?? Date(),
+                      color: .white, title: metric.menuBarTitle, value: value)
+        }
+        img.unlockFocus()
+        // Let macOS tint the complete image for the active menu-bar appearance.
+        img.isTemplate = true
+        return img
+    }
+
+    private static func drawChart(in rect: NSRect, history: [HistoryPoint], date: Date, color: NSColor, title: String, value: String) {
         // Draw Text
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .right
