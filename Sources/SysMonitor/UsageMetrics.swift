@@ -51,16 +51,18 @@ struct VolumeInfo: Sendable {
     let isLocal: Bool?
     let isReadOnly: Bool?
     let availableBytes: Int?
+    /// Free space including what macOS can reclaim, such as caches. Zero or nil on volumes that don't report it.
+    var availableWithReclaimableBytes: Int64?
     let totalBytes: Int?
 }
 
 struct DiskUsage: Identifiable, Hashable, Sendable {
     let id: URL
     let name: String
-    let usedGB: Double
-    let totalGB: Double
+    let usedBytes: Int64
+    let totalBytes: Int64
     var readFailed = false
-    var percentUsed: Double { totalGB > 0 ? usedGB / totalGB * 100 : 0 }
+    var percentUsed: Double { totalBytes > 0 ? Double(usedBytes) / Double(totalBytes) * 100 : 0 }
     var warning: WarningLevel { readFailed ? .normal : WarningLevel(diskPercentUsed: percentUsed) }
 }
 

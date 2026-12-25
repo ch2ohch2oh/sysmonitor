@@ -14,7 +14,7 @@ SysMonitor is a lightweight, menu-bar system resource monitor for macOS. It prov
 - **CPU Usage**: Real-time percentage.
 - **RAM Usage**: Real-time percentage and Used/Total GB.
 - **Swap Usage**: Disk space used for swap, in GiB, with a separate history chart.
-- **Disk Usage**: Used/Total GB.
+- **Disk Usage**: Used/Total GB, in the decimal units Finder uses.
 - **GPU Usage**: Utilization when supported by your Mac.
 - **Network**: Wi-Fi and Ethernet download/upload rates with separate history charts and scales.
 
@@ -43,7 +43,7 @@ Unsigned builds may be blocked by macOS. After attempting to launch a build you 
 - Readings distinguish sampling, unavailable counters, and read failures. If updates stop for more than five seconds, the popup marks its readings as stale.
 - CPU is averaged across all cores. RAM is an estimate of active, wired, and compressed memory, in GiB; high usage alone does not imply high memory pressure. When macOS reports elevated pressure, **High** or **Critical** appears under the memory chart.
 - Network counts physical Wi-Fi/Ethernet interfaces, excluding VPN and bridge counters to avoid double counting. Rates use binary units (KiB/s, MiB/s).
-- Disk readings include writable local volumes and refresh every 15 seconds. A disk turns orange at 90% full and red at 95%.
+- Disk readings include writable local volumes and refresh every 15 seconds. A disk turns orange at 90% full and red at 95%. Space macOS can reclaim, such as caches, counts as free, so `df` may report slightly more used.
 
 ## Development
 
@@ -52,7 +52,7 @@ swift build
 swift test
 ```
 
-The tests cover counter rollover, interface changes, swap units and read failures, history gaps, stale readings, uptime, unreadable disks, warning levels, overlapping fetches, and popup placement. CI runs them on pull requests and before release packaging.
+The tests cover counter rollover, interface changes, swap units and read failures, history gaps, stale readings, uptime, unreadable disks, reclaimable space, warning levels, overlapping fetches, and popup placement. CI runs them on pull requests and before release packaging.
 
 For a local native debug bundle:
 

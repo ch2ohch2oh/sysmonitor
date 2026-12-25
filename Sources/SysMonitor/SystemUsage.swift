@@ -121,7 +121,8 @@ actor SystemUsage: UsageSampling {
 
     private func getDisks() -> Reading<[DiskUsage]> {
         let keys: Set<URLResourceKey> = [.volumeNameKey, .volumeIsLocalKey, .volumeIsReadOnlyKey,
-                                        .volumeAvailableCapacityKey, .volumeTotalCapacityKey]
+                                        .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey,
+                                        .volumeTotalCapacityKey]
         guard let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: Array(keys),
                                                                options: [.skipHiddenVolumes]) else {
             return .failed("Mounted disks could not be enumerated.")
@@ -130,7 +131,9 @@ actor SystemUsage: UsageSampling {
             let values = try? url.resourceValues(forKeys: keys)
             return Self.diskUsage(at: url, volume: values.map {
                 VolumeInfo(name: $0.volumeName, isLocal: $0.volumeIsLocal, isReadOnly: $0.volumeIsReadOnly,
-                           availableBytes: $0.volumeAvailableCapacity, totalBytes: $0.volumeTotalCapacity)
+                           availableBytes: $0.volumeAvailableCapacity,
+                           availableWithReclaimableBytes: $0.volumeAvailableCapacityForImportantUsage,
+                           totalBytes: $0.volumeTotalCapacity)
             })
         }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         return disks.isEmpty ? .unavailable("No writable local disks were found.") : .available(disks)
@@ -139,15 +142,16 @@ actor SystemUsage: UsageSampling {
     /// Returns nil for volumes that are not shown, and a `readFailed` entry for those that could not be read.
     static func diskUsage(at url: URL, volume: VolumeInfo?) -> DiskUsage? {
         guard let volume else {
-            return DiskUsage(id: url, name: url.lastPathComponent, usedGB: 0, totalGB: 0, readFailed: true)
+            return DiskUsage(id: url, name: url.lastPathComponent, usedBytes: 0, totalBytes: 0, readFailed: true)
         }
         guard volume.isLocal == true, volume.isReadOnly == false else { return nil }
         let name = volume.name ?? url.lastPathComponent
         guard let available = volume.availableBytes, let total = volume.totalBytes, total > 0 else {
-            return DiskUsage(id: url, name: name, usedGB: 0, totalGB: 0, readFailed: true)
+            return DiskUsage(id: url, name: name, usedBytes: 0, totalBytes: 0, readFailed: true)
         }
-        return DiskUsage(id: url, name: name, usedGB: Double(max(total - available, 0)) / 1_073_741_824,
-                         totalGB: Double(total) / 1_073_741_824)
+        // Count reclaimable space as free; volumes that don't report it fall back to plain free space.
+        let free = max(Int64(available), volume.availableWithReclaimableBytes ?? 0)
+        return DiskUsage(id: url, name: name, usedBytes: max(Int64(total) - free, 0), totalBytes: Int64(total))
     }
 
     private func getNetworkRates(at time: TimeInterval) -> Reading<NetworkRates> {

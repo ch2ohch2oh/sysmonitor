@@ -30,7 +30,7 @@ struct StorageSection: View {
                         }.frame(height: 3)
                     }
                     .help(disk.readFailed ? "\(disk.name) could not be read. Retrying within 15 seconds."
-                          : "\(disk.name): \(Int(disk.percentUsed))% used\(disk.warning == .normal ? "" : ", nearly full"). Disk readings refresh every 15 seconds.")
+                          : "\(disk.name): \(Int(disk.percentUsed))% used\(disk.warning == .normal ? "" : ", nearly full"). Space macOS can reclaim, such as caches, counts as free. Disk readings refresh every 15 seconds.")
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(disk.name), \(amount(for: disk))\(disk.warning == .normal ? "" : ", nearly full")")
                 }
@@ -42,6 +42,6 @@ struct StorageSection: View {
     }
 
     private func amount(for disk: DiskUsage) -> String {
-        disk.readFailed ? "Read failed" : String(format: "%.0f / %.0f GiB", disk.usedGB, disk.totalGB)
+        disk.readFailed ? "Read failed" : MetricFormatting.diskAmount(used: disk.usedBytes, total: disk.totalBytes)
     }
 }

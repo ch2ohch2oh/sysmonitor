@@ -12,6 +12,13 @@ enum MetricFormatting {
         return String(format: "%.1f GiB/s", value / 1_073_741_824)
     }
 
+    /// Decimal units, as Finder and drive makers use. Memory stays in binary GiB.
+    static func diskAmount(used: Int64, total: Int64) -> String {
+        let usedGB = Double(used) / 1e9, totalGB = Double(total) / 1e9
+        if totalGB >= 999.5 { return String(format: "%.2f / %.2f TB", usedGB / 1_000, totalGB / 1_000) }
+        return String(format: "%.0f / %.0f GB", usedGB, totalGB)
+    }
+
     static func uptime(_ seconds: TimeInterval) -> String {
         let minutes = max(Int(seconds), 0) / 60
         if minutes >= 1_440 { return String(format: "%dd %02dh %02dm", minutes / 1_440, minutes / 60 % 24, minutes % 60) }
