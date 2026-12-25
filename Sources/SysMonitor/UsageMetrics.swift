@@ -45,11 +45,20 @@ struct NetworkRates: Sendable {
     let upload: Double
 }
 
+struct VolumeInfo: Sendable {
+    let name: String?
+    let isLocal: Bool?
+    let isReadOnly: Bool?
+    let availableBytes: Int?
+    let totalBytes: Int?
+}
+
 struct DiskUsage: Identifiable, Hashable, Sendable {
     let id: URL
     let name: String
     let usedGB: Double
     let totalGB: Double
+    var readFailed = false
     var percentUsed: Double { totalGB > 0 ? usedGB / totalGB * 100 : 0 }
 }
 

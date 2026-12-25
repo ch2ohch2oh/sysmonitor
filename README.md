@@ -52,7 +52,7 @@ swift build
 swift test
 ```
 
-The tests cover counter rollover, interface changes, swap units and read failures, history gaps, stale readings, overlapping fetches, and popup placement. CI runs them on pull requests and before release packaging.
+The tests cover counter rollover, interface changes, swap units and read failures, history gaps, stale readings, uptime, unreadable disks, overlapping fetches, and popup placement. CI runs them on pull requests and before release packaging.
 
 For a local native debug bundle:
 

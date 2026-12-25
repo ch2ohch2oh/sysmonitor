@@ -37,11 +37,6 @@ class StatusBarController {
         window.hasShadow = true
         window.title = "SysMonitor"
         
-        let detailView = makeDetailView(height: DetailView.popupSize.height)
-        let hostingView = NSHostingView(rootView: detailView)
-        
-        window.contentView = hostingView
-        
         if let button = statusItem.button {
             button.title = "Initializing..."
             button.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
@@ -295,6 +290,8 @@ class StatusBarController {
         let frame = PopupPlacement.frame(contentSize: contentSize, button: buttonRectInScreen, visibleFrame: screen.visibleFrame)
         if let hostingView = window.contentView as? NSHostingView<DetailView> {
             hostingView.rootView = makeDetailView(height: frame.height)
+        } else {
+            window.contentView = NSHostingView(rootView: makeDetailView(height: frame.height))
         }
 
         popupLogger.debug(
@@ -326,6 +323,12 @@ class StatusBarController {
     private func hideWindow() {
         window.orderOut(nil)
         eventMonitor?.stop()
+        // Detach the view so it stops laying out every sample while hidden. Deferred because
+        // the popup's own buttons call this while their actions are still running.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.window.isVisible else { return }
+            self.window.contentView = nil
+        }
     }
     
     @objc func showAbout(_ sender: AnyObject?) {

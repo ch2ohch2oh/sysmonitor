@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct DetailView: View {
-    static let popupSize = CGSize(width: 300, height: 368)
+    // The height is a maximum; the panel shrinks to fit its content.
+    static let popupSize = CGSize(width: 300, height: 560)
     @ObservedObject var viewModel: SystemUsageViewModel
     // A nil height exposes the natural content size for the panel's sizing pass.
     var popupHeight: CGFloat? = popupSize.height

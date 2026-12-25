@@ -17,7 +17,7 @@ struct StorageSection: View {
                         HStack(spacing: 8) {
                             Text(disk.name).lineLimit(1).truncationMode(.middle)
                             Spacer(minLength: 4)
-                            Text(String(format: "%.0f / %.0f GiB", disk.usedGB, disk.totalGB))
+                            Text(disk.readFailed ? "Read failed" : String(format: "%.0f / %.0f GiB", disk.usedGB, disk.totalGB))
                                 .font(DetailTypography.value)
                                 .foregroundColor(.secondary).monospacedDigit().layoutPriority(1)
                         }.font(DetailTypography.body)
@@ -29,7 +29,8 @@ struct StorageSection: View {
                                 }
                         }.frame(height: 3)
                     }
-                    .help("\(disk.name): \(Int(disk.percentUsed))% used. Disk readings refresh every 15 seconds.")
+                    .help(disk.readFailed ? "\(disk.name) could not be read. Retrying within 15 seconds."
+                          : "\(disk.name): \(Int(disk.percentUsed))% used. Disk readings refresh every 15 seconds.")
                     .accessibilityElement(children: .combine)
                 }
             } else {
